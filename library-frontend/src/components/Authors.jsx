@@ -48,11 +48,17 @@ const Authors = ({ show, authors }) => {
       <form onSubmit={submit}>
         <div>
           <label htmlFor="name">name</label>
-          <input
+          <select
             id="name"
             value={name}
             onChange={({ target }) => setName(target.value)}
-          />
+          >
+            {authors.map((a) => (
+              <option key={a.id} value={a.name}>
+                {a.name}
+              </option>
+            ))}
+          </select>
         </div>
         <div>
           <label htmlFor="born">born</label>
