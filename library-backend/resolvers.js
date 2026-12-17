@@ -37,7 +37,16 @@ const resolvers = {
       let author = await Author.findOne({ name: args.author });
       if (!author) {
         author = new Author({ name: args.author });
-        await author.save();
+        try {
+          await author.save();
+        } catch (error) {
+          throw new GraphQLError(`Saving person failed: ${error.message}`, {
+            extensions: {
+              code: "BAD_USER_INPUT",
+              invalidArgs: args.author,
+            },
+          });
+        }
       }
 
       const book = new Book({
@@ -47,8 +56,18 @@ const resolvers = {
         author: author._id,
       });
 
-      return book.save();
+      try {
+        return await book.save();
+      } catch (error) {
+        throw new GraphQLError(`Saving book failed: ${error.message}`, {
+          extensions: {
+            code: "BAD_USER_INPUT",
+            invalidArgs: args.title,
+          },
+        });
+      }
     },
+
     editAuthor: async (root, args) => {
       let author = await Author.findOneAndUpdate(
         { name: args.name },
