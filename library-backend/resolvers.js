@@ -7,17 +7,29 @@ const resolvers = {
     authorCount: () => Author.countDocuments(),
     bookCount: () => Book.countDocuments(),
     allBooks: (root, args) => {
-      return Book.find({});
+      const filter = {};
+
+      if (args.genre) {
+        filter.genres = args.genre;
+      }
+
+      return Book.find(filter).exec();
     },
 
     allAuthors: () => {
       return Author.find({});
     },
+
+    findAuthor: async (root, args) => {
+      let author = await Author.findOne({ name: args.name });
+      return author;
+    },
   },
 
-  Author: {
-    bookCount: (root) =>
-      books.filter((book) => book.author === root.name).length,
+  Book: {
+    author: async (root) => {
+      return Author.findById(root.author);
+    },
   },
 
   Mutation: {
@@ -37,15 +49,14 @@ const resolvers = {
 
       return book.save();
     },
-    editAuthor: (root, args) => {
-      const author = authors.find((a) => a.name === args.name);
-      if (!author) {
-        return null;
-      }
+    editAuthor: async (root, args) => {
+      let author = await Author.findOneAndUpdate(
+        { name: args.name },
+        { born: args.setBornTo },
+        { new: true },
+      );
 
-      const updatedAuthor = { ...author, born: args.setBornTo };
-      authors = authors.map((a) => (a.name === args.name ? updatedAuthor : a));
-      return updatedAuthor;
+      return author;
     },
   },
 };
