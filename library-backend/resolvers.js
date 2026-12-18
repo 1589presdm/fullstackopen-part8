@@ -9,8 +9,8 @@ const resolvers = {
     me: (root, args, context) => {
       return context.currentUser;
     },
-    authorCount: () => Author.countDocuments(),
-    bookCount: () => Book.countDocuments(),
+    authorCount: () => Author.countDocuments().exec(),
+    bookCount: () => Book.countDocuments().exec(),
     allBooks: (root, args) => {
       const filter = {};
 
@@ -22,8 +22,12 @@ const resolvers = {
     },
 
     allAuthors: () => {
-      return Author.find({});
+      return Author.find({}).exec();
     },
+
+    /*allAuthors: async () => {
+      return await Author.find({})
+      } */
 
     findAuthor: async (root, args) => {
       let author = await Author.findOne({ name: args.name });
@@ -133,6 +137,16 @@ const resolvers = {
       );
 
       return author;
+    },
+
+    _resetDatabase: async () => {
+      if (process.env.NODE_ENV !== "test") {
+        throw new GraphQLError("_resetDatabase is only available in test mode");
+      }
+      await Author.deleteMany({});
+      await Book.deleteMany({});
+      await User.deleteMany({});
+      return true;
     },
   },
 };
