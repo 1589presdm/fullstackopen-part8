@@ -2,13 +2,18 @@ import { useState } from "react";
 import Authors from "./components/Authors";
 import Books from "./components/Books";
 import NewBook from "./components/NewBook";
-import { useQuery } from "@apollo/client/react";
+import LoginForm from "./components/Login";
+import Notify from "./components/Notify";
+import { useApolloClient, useQuery } from "@apollo/client/react";
 import { ALL_AUTHORS, ALL_BOOKS } from "./queries";
 
 const App = () => {
+  const [token, setToken] = useState(null);
   const [page, setPage] = useState("authors");
+  const [errorMessage, setErrorMessage] = useState(null);
   const authors = useQuery(ALL_AUTHORS);
   const books = useQuery(ALL_BOOKS);
+  const client = useApolloClient();
 
   if (authors.loading) {
     return <div>loading authors...</div>;
@@ -18,19 +23,46 @@ const App = () => {
     return <div>loading books...</div>;
   }
 
+  const onLogout = () => {
+    setToken(null);
+    localStorage.clear();
+    client.resetStore();
+  };
+
+  const notify = (message) => {
+    setErrorMessage(message);
+    setTimeout(() => {
+      setErrorMessage(null);
+    }, 10000);
+  };
+
   return (
     <div>
       <div>
         <button onClick={() => setPage("authors")}>authors</button>
         <button onClick={() => setPage("books")}>books</button>
-        <button onClick={() => setPage("add")}>add book</button>
+        {token && <button onClick={() => setPage("add")}>add book</button>}
+        {!token && <button onClick={() => setPage("login")}>login</button>}
+        {token && <button onClick={onLogout}>logout</button>}
       </div>
 
-      <Authors show={page === "authors"} authors={authors.data.allAuthors} />
+      <Notify errorMessage={errorMessage} />
+
+      <Authors
+        show={page === "authors"}
+        authors={authors.data.allAuthors}
+        isLoggedIn={Boolean(token)}
+      />
 
       <Books show={page === "books"} books={books.data.allBooks} />
 
       <NewBook show={page === "add"} />
+
+      <LoginForm
+        show={page === "login"}
+        setToken={setToken}
+        setError={notify}
+      />
     </div>
   );
 };
