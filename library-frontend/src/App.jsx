@@ -4,8 +4,9 @@ import Books from "./components/Books";
 import NewBook from "./components/NewBook";
 import LoginForm from "./components/Login";
 import Notify from "./components/Notify";
+import Recommend from "./components/Recommend";
 import { useApolloClient, useQuery } from "@apollo/client/react";
-import { ALL_AUTHORS, ALL_BOOKS } from "./queries";
+import { ALL_AUTHORS, ALL_BOOKS, ME } from "./queries";
 
 const App = () => {
   const [token, setToken] = useState(null);
@@ -13,6 +14,9 @@ const App = () => {
   const [errorMessage, setErrorMessage] = useState(null);
   const authors = useQuery(ALL_AUTHORS);
   const books = useQuery(ALL_BOOKS);
+  const genres = useQuery(ME, {
+    skip: !token,
+  });
   const client = useApolloClient();
 
   if (authors.loading) {
@@ -43,6 +47,9 @@ const App = () => {
         <button onClick={() => setPage("books")}>books</button>
         {token && <button onClick={() => setPage("add")}>add book</button>}
         {!token && <button onClick={() => setPage("login")}>login</button>}
+        {token && (
+          <button onClick={() => setPage("recommend")}>recommend</button>
+        )}
         {token && <button onClick={onLogout}>logout</button>}
       </div>
 
@@ -62,6 +69,12 @@ const App = () => {
         show={page === "login"}
         setToken={setToken}
         setError={notify}
+      />
+
+      <Recommend
+        show={page === "recommend"}
+        favoriteGenre={genres.data?.me?.favoriteGenre}
+        books={books.data.allBooks}
       />
     </div>
   );
