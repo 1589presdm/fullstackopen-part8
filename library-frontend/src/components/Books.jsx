@@ -41,11 +41,24 @@ const Books = ({ show, books }) => {
       </table>
       <div>
         {allGenres.map((genre) => (
-          <button key={genre} onClick={() => setGenre(genre)}>
+          <button
+            key={genre}
+            onClick={() => {
+              setGenre(genre);
+              booksByGenre.refetch({ genre });
+            }}
+          >
             {genre}
           </button>
         ))}
-        <button onClick={() => setGenre(null)}>all genres</button>
+        <button
+          onClick={() => {
+            setGenre(null);
+            booksByGenre.refetch({ genre: null });
+          }}
+        >
+          all genres
+        </button>
       </div>
     </div>
   );
