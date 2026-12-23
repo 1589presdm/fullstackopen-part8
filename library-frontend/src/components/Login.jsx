@@ -13,7 +13,7 @@ const LoginForm = ({ show, setError, setToken }) => {
       localStorage.setItem("user-token", token);
     },
     onError: (error) => {
-      setError(error.message);
+      setError(`login failed: ${error.message}`);
     },
   });
 
@@ -30,15 +30,17 @@ const LoginForm = ({ show, setError, setToken }) => {
     <div>
       <form onSubmit={submit}>
         <div>
-          username{" "}
+          <label htmlFor="username">username</label>
           <input
+            id="username"
             value={username}
             onChange={({ target }) => setUsername(target.value)}
           />
         </div>
         <div>
-          password{" "}
+          <label htmlFor="password">password</label>
           <input
+            id="password"
             type="password"
             value={password}
             onChange={({ target }) => setPassword(target.value)}

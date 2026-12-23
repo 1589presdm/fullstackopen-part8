@@ -10,7 +10,8 @@ const Recommend = ({ show, favoriteGenre, books }) => {
   return (
     <div>
       <h2>recommendations</h2>
-      <h3>books in your favorite genre {favoriteGenre}</h3>
+      <h3>books in your favorite genre</h3>
+      <p>{favoriteGenre}</p>
 
       <table>
         <tbody>

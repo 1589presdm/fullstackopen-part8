@@ -52,6 +52,7 @@ const Authors = ({ show, authors, isLoggedIn }) => {
               <label htmlFor="name">name</label>
               <select
                 id="name"
+                name="name"
                 value={name}
                 onChange={({ target }) => setName(target.value)}
               >

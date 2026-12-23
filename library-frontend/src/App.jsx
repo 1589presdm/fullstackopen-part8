@@ -27,6 +27,11 @@ const App = () => {
     return <div>loading books...</div>;
   }
 
+  const onLogin = (token) => {
+    setToken(token);
+    setPage("authors");
+  };
+
   const onLogout = () => {
     setToken(null);
     localStorage.clear();
@@ -65,11 +70,7 @@ const App = () => {
 
       <NewBook show={page === "add"} />
 
-      <LoginForm
-        show={page === "login"}
-        setToken={setToken}
-        setError={notify}
-      />
+      <LoginForm show={page === "login"} setToken={onLogin} setError={notify} />
 
       <Recommend
         show={page === "recommend"}

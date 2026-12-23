@@ -1,5 +1,5 @@
 import { useQuery } from "@apollo/client/react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ALL_BOOKS } from "../queries";
 
 const Books = ({ show, books }) => {
@@ -8,6 +8,13 @@ const Books = ({ show, books }) => {
     variables: { genre },
   });
   const allGenres = [...new Set(books.flatMap((book) => book.genres))];
+  const { refetch } = booksByGenre;
+
+  useEffect(() => {
+    if (show) {
+      refetch();
+    }
+  }, [show, refetch]);
 
   if (!show) {
     return null;
@@ -22,6 +29,11 @@ const Books = ({ show, books }) => {
   return (
     <div>
       <h2>books</h2>
+      {genre && (
+        <p>
+          <span>in genre</span> {genre}
+        </p>
+      )}
 
       <table>
         <tbody>
