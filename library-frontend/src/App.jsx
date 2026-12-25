@@ -29,6 +29,10 @@ const App = () => {
 
       if (book) {
         window.alert(`new book added ${book.title}`);
+
+        client.refetchQueries({
+          include: [ALL_BOOKS],
+        });
       }
     },
   });
