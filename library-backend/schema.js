@@ -24,6 +24,10 @@ const typeDefs = /* GraphQL */ `
     genres: [String!]!
   }
 
+  type Subscription {
+    bookAdded: Book!
+  }
+
   type Query {
     authorCount: Int!
     allAuthors: [Author!]!
