@@ -5,8 +5,12 @@ import NewBook from "./components/NewBook";
 import LoginForm from "./components/Login";
 import Notify from "./components/Notify";
 import Recommend from "./components/Recommend";
-import { useApolloClient, useQuery } from "@apollo/client/react";
-import { ALL_AUTHORS, ALL_BOOKS, ME } from "./queries";
+import {
+  useApolloClient,
+  useQuery,
+  useSubscription,
+} from "@apollo/client/react";
+import { ALL_AUTHORS, ALL_BOOKS, ME, BOOK_ADDED } from "./queries";
 
 const App = () => {
   const [token, setToken] = useState(null);
@@ -18,6 +22,16 @@ const App = () => {
     skip: !token,
   });
   const client = useApolloClient();
+
+  useSubscription(BOOK_ADDED, {
+    onData: ({ data }) => {
+      const book = data.data?.bookAdded;
+
+      if (book) {
+        window.alert(`new book added ${book.title}`);
+      }
+    },
+  });
 
   if (authors.loading) {
     return <div>loading authors...</div>;
